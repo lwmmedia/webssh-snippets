@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - 'snippets/**'
+  pull_request:
+    paths:
+      - 'snippets/**'
   workflow_dispatch:
 
 permissions:
@@ -60,9 +63,57 @@ jobs:
           fi
           echo "ok: no real AD domain components"
 
+      - name: Validate filenames and comments
+        shell: bash
+        run: |
+          set -euo pipefail
+          bad_names="$(find snippets -mindepth 1 -maxdepth 1 -type f -printf '%f\n' \
+            | grep -vE '^[0-9][0-9]-[a-z]+-[a-z0-9-]+\.(sh|ps1|rsc)$' \
+            || true)"
+          if [ -n "$bad_names" ]; then
+            echo "Invalid snippet filename(s):"
+            echo "$bad_names"
+            exit 1
+          fi
+          bad_comments="$(for f in snippets/*; do
+            case "$f" in
+              *.sh|*.ps1|*.rsc)
+                sed -n '1p' "$f" | grep -q '^#' || printf '%s\n' "$f"
+                ;;
+            esac
+          done)"
+          if [ -n "$bad_comments" ]; then
+            echo "Snippet(s) missing a comment on the first line:"
+            echo "$bad_comments"
+            exit 1
+          fi
+          echo "ok: filenames and first-line comments"
+
+      - name: Validate ASCII
+        shell: bash
+        run: |
+          set -euo pipefail
+          hits="$(LC_ALL=C grep -rnP '[^\x00-\x7F]' snippets/ || true)"
+          if [ -n "$hits" ]; then
+            echo "Non-ASCII content is not allowed:"
+            echo "$hits"
+            exit 1
+          fi
+          echo "ok: snippets are ASCII"
+
+      - name: Validate shell syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in snippets/*.sh; do
+            bash -n "$f"
+          done
+          echo "ok: shell syntax"
+
   sync:
     name: sync
     needs: guard
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
