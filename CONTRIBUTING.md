@@ -54,7 +54,7 @@ Use placeholders instead:
 
 | Instead of        | Use                                     |
 | ----------------- | --------------------------------------- |
-| A real host       | `HOST`                                  |
+| A real host       | `{{{ HOST }}}` (WebSSH connection host) |
 | A real user       | `USER`                                  |
 | A real IPv4       | `192.0.2.10` (RFC 5737 documentation)   |
 | A real domain     | `example.com` (RFC 2606)                |
