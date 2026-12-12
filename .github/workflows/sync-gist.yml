@@ -1,6 +1,7 @@
 name: sync-gist
 
-# Never add pull_request here: fork pull requests must not reach GIST_TOKEN.
+# Never add pull_request_target here: fork pull requests must not reach
+# GIST_TOKEN. Plain pull_request is safe: it runs guard only (see sync.if).
 on:
   push:
     branches: [main]
