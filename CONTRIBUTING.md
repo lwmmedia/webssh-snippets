@@ -44,6 +44,24 @@ screen of about 380px over a mobile SSH session.
 - [ ] ASCII only: no accented characters, no smart quotes, no emoji.
 - [ ] Code, comments, filenames and documentation are in English.
 
+## Shell rules per category
+
+- `net`, `linux`: bash. Never call `exit`: the snippet runs in the live login
+  shell, so `exit` closes the SSH session.
+- `pfsense`: the login shell may be `tcsh`, which rejects `2>`, multi-line
+  quotes and `for ... done`. Keep the comment on line 1, then wrap the body:
+
+  ```sh
+  sh <<EOF
+  pfctl -si 2>/dev/null | awk '/current entries/{print \$3}'
+  EOF
+  ```
+
+  The delimiter stays unquoted (`tcsh` and `sh` disagree on quoted ones), so
+  escape every `$` as `\$`. Avoid `!` and parentheses in the comment line.
+- `win`: PowerShell 3+ syntax, so it still runs on Server 2012 R2 (no
+  `Get-Service` `StartType`, no `-Parallel`, no `??`).
+
 ## No environment-specific values
 
 Never commit a value that identifies a real environment. This includes real IP

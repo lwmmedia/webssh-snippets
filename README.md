@@ -22,6 +22,29 @@ SSH session, not for a desktop terminal. Every snippet follows these rules:
 Every file starts with a one-line comment stating the purpose and the shape of
 the expected output, so you can pick the right snippet from the list alone.
 
+## Target shells
+
+Snippets are pasted into whatever shell the SSH login opens:
+
+| Category   | Login shell expected                                     |
+| ---------- | -------------------------------------------------------- |
+| `net`, `linux` | bash (12 calls `bash -c` itself)                     |
+| `pfsense`  | any: the body is fed to `/bin/sh` through a here-document, so it also works from the default `tcsh` (console option 8) |
+| `mikrotik` | RouterOS terminal                                        |
+| `win`      | PowerShell, not `cmd.exe`                                |
+
+Windows OpenSSH opens `cmd.exe` by default. Either type `powershell` before
+pasting, or make PowerShell the login shell once per server (elevated):
+
+```powershell
+New-ItemProperty -Path 'HKLM:\SOFTWARE\OpenSSH' -Name DefaultShell -Force `
+  -Value 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' `
+  -PropertyType String
+```
+
+Under `tcsh` the first comment line prints `#: Command not found.`: interactive
+`tcsh` does not treat `#` as a comment. It is harmless.
+
 ## Naming convention
 
 Snippets live in a flat `snippets/` directory. Gists have no subdirectories, so
